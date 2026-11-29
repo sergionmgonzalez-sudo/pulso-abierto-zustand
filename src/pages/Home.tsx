@@ -5,6 +5,24 @@ import { useFavoritesStore } from '../store/useFavoritesStore';
 import { CryptoList } from '../components/CryptoList';
 import { CryptoFilterForm } from '../components/CryptoFilterForm';
 
+function mapPricesToCoins(
+  data: Record<string, { usd?: number } | undefined>
+): CryptoMetaInfo[] {
+  return Object.entries(cryptoMeta)
+    .map(([id, meta]) => {
+      const price = data[id]?.usd;
+      if (typeof price !== 'number') return null;
+      return {
+        id,
+        name: meta.name,
+        ticker: meta.ticker,
+        icon: meta.icon,
+        price,
+      };
+    })
+    .filter((item): item is CryptoMetaInfo => item !== null);
+}
+
 export function Home() {
   // Leemos favoriteIds directamente con selector para derivar cantidad y filtrar favoritos
   const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
@@ -27,22 +45,7 @@ export function Home() {
     try {
       const data = await fetchCryptoPrices();
       if (requestId !== latestRequestId.current) return;
-
-      const list: CryptoMetaInfo[] = Object.entries(cryptoMeta)
-        .map(([id, meta]) => {
-          const price = data[id]?.usd;
-          if (typeof price !== 'number') return null;
-          return {
-            id,
-            name: meta.name,
-            ticker: meta.ticker,
-            icon: meta.icon,
-            price,
-          };
-        })
-        .filter((item): item is CryptoMetaInfo => item !== null);
-
-      setCoins(list);
+      setCoins(mapPricesToCoins(data));
     } catch {
       if (requestId !== latestRequestId.current) return;
       setErrorMsg('No se pudieron cargar las cotizaciones. Intentá nuevamente.');
@@ -55,8 +58,32 @@ export function Home() {
   }, []);
 
   useEffect(() => {
-    void loadPrices();
-  }, [loadPrices]);
+    let active = true;
+    const requestId = ++latestRequestId.current;
+
+    const initialLoad = async () => {
+      try {
+        const data = await fetchCryptoPrices();
+        if (!active || requestId !== latestRequestId.current) return;
+        setCoins(mapPricesToCoins(data));
+        setErrorMsg(null);
+      } catch {
+        if (!active || requestId !== latestRequestId.current) return;
+        setErrorMsg('No se pudieron cargar las cotizaciones. Intentá nuevamente.');
+        setCoins([]);
+      } finally {
+        if (active && requestId === latestRequestId.current) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void initialLoad();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSearch = (newSearchText: string, newCurrencyFilter: string) => {
     setSearchText(newSearchText);
