@@ -90,3 +90,9 @@ Cambio realizado: se extrajo la comprobación repetida a la función auxiliar re
 
 Comprobación sin regresiones: se ejecutaron las pruebas automatizadas (npm run test) y la compilación de producción (npm run build), además de verificar manualmente el marcado, desmarcado y filtrado de favoritos en la interfaz.
 
+## Verificación final
+- **Pruebas ejecutadas:** `npm run lint` sin errores y `npm run test` (`vitest run`) con todas las pruebas aprobadas.
+- **Build generado correctamente:** `npm run build` completado sin errores con la compilación de producción generada en `dist/`.
+- **Preview comprobado:** verificado en local mediante `npm run preview` (`http://localhost:4173/`) comprobando la carga y el funcionamiento de la versión compilada.
+- **Despliegue realizado:** cambios subidos a `main` en GitHub (`https://github.com/sergionmgonzalez-sudo/pulso-abierto-zustand.git`) y desplegados en producción en Vercel con estado **Listo**.
+- **Fecha de verificación:** 29 de noviembre de 2026.
