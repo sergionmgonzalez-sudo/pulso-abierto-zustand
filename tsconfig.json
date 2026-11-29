@@ -1,0 +1,8 @@
+{
+  // Sin tipos en la raíz; se referencian los proyectos de app y node
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
